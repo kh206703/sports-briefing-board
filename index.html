@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>스포츠 레저 브리핑 보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work — 매장 별도 화면용 현황판
+   IDEA 경기장 전광판처럼 오늘의 신호를 한눈에, 아래로 경기별 카드
+   PICTURE 알림 띠: 쏠림·변동·신규 개수를 비율 막대로
+   COLOUR 흰 바탕, 진한 남색 잉크, 쏠림=적색, 변동=호박색, 신규=녹색
+   TYPE Noto Sans KR 800 제목 + 400 본문
+   LAYOUT 노트북: 제목/요약 위, 알림|숫자 2열, 카드 3열 / 휴대폰: 한 열 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1420);--panel:light-dark(#f4f6fa,#171e2c);--ink:light-dark(#121a2b,#e8ecf4);
+  --muted:light-dark(#566175,#9aa6ba);--line:light-dark(#dfe4ec,#2a3346);
+  --red:light-dark(#c8321f,#ff7b69);--amber:light-dark(#a35f00,#f3b24e);--green:light-dark(#1d7a46,#62d295);--navy:light-dark(#1a2b55,#8fa8e8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-bottom:4px solid var(--navy);padding-bottom:20px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px}
+h1{font-size:clamp(28px,4.2vw,44px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:0}
+.lead{margin:10px 0 0;font-size:17px;color:var(--muted)}
+.lead b{color:var(--ink)}
+.meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:14px;color:var(--muted)}
+select{font:inherit;font-size:15px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px}
+.grid{display:grid;gap:20px}
+.first{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+@media(max-width:820px){.first{grid-template-columns:minmax(0,1fr)}.meta{align-items:flex-start}}
+h2{font-size:20px;font-weight:700;margin:0 0 12px;letter-spacing:-.01em}
+.strip{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--panel);margin:0 0 16px}
+.strip span{display:block;height:100%}
+.alerts{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.alerts li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;justify-self:start;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.t-slump{color:var(--red)}.t-change{color:var(--amber)}.t-new{color:var(--green)}.t-none{color:var(--muted)}
+.match{font-weight:700;display:block}
+.atext{color:var(--muted)}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+.num{background:var(--panel);border-radius:10px;padding:14px 16px}
+.num .l{font-size:14px;color:var(--muted)}
+.num .v{font-size:40px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;margin-top:4px}
+.num.red .v{color:var(--red)}
+.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.card{border:1px solid var(--line);border-top:5px solid var(--muted);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card.t-slump{border-top-color:var(--red)}.card.t-change{border-top-color:var(--amber)}.card.t-new{border-top-color:var(--green)}
+.card{color:var(--ink)}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.card h3{font-size:20px;font-weight:800;margin:4px 0 10px;letter-spacing:-.01em}
+.card dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;margin:0}
+.card dt{font-size:13px;color:var(--muted);padding-top:2px;white-space:nowrap}
+.card dd{margin:0;overflow-wrap:anywhere}
+.card dd.chk{color:var(--muted)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);padding:12px 0}
+.err{background:var(--panel);border-left:4px solid var(--red);padding:12px 14px;border-radius:6px;margin-bottom:16px}
+footer.band{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer p{margin:2px 0}
+@media(max-width:600px){.alerts li{grid-template-columns:minmax(0,1fr);gap:6px}.num .v{font-size:32px}table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1>건전 스포츠 레저 브리핑 보드</h1>
+      <p class="lead" id="lead">데이터를 불러오는 중입니다.</p>
+    </div>
+    <div class="meta">
+      <label for="runSel">브리핑 회차</label>
+      <select id="runSel" aria-label="브리핑 회차 선택"></select>
+      <span id="updated"></span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <div class="wrap">
+      <div class="err" id="err" hidden>데이터를 불러오지 못했습니다. 잠시 후 자동으로 다시 시도합니다.</div>
+      <div class="grid first">
+        <div>
+          <h2>오늘의 알림</h2>
+          <div class="strip" id="strip" role="img" aria-label="알림 유형별 비율"></div>
+          <ul class="alerts" id="alerts"></ul>
+        </div>
+        <div class="nums">
+          <div class="num"><div class="l">알림</div><div class="v" id="nAlerts">–</div></div>
+          <div class="num red"><div class="l">쏠림 주의</div><div class="v" id="nSlump">–</div></div>
+          <div class="num"><div class="l">브리핑 경기</div><div class="v" id="nGames">–</div></div>
+          <div class="num"><div class="l">입력 경기</div><div class="v" id="nInput">–</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>경기별 참고 브리핑</h2>
+      <div class="grid cards" id="cards"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>실행 이력</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>회차</th><th>날짜</th><th>방식</th><th class="n">경기</th><th class="n">알림</th><th>검수</th><th class="n">소요(초)</th><th class="n">토큰</th></tr></thead>
+          <tbody id="hist"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>※ 본 자료는 경기 이해를 돕기 위한 참고 브리핑이며 결과를 예측하거나 보장하지 않습니다.</p>
+    <p>※ 건전한 스포츠 레저 문화를 위해 정해진 범위 안에서 즐겨 주세요.</p>
+    <p>※ AI 멀티 에이전트가 작성한 정보입니다.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const REFRESH_MS = 60000;
+  const TAG = {'쏠림 주의': 't-slump', '배당 변동': 't-change', '신규 오픈': 't-new'};
+  const ORDER = ['쏠림 주의', '배당 변동', '신규 오픈'];
+  const FIELDS = [['odds', '배당 흐름'], ['h2h', '최근 맞대결'], ['condition', '컨디션·결장'], ['motivation', '동기부여'], ['caution', '변수 주의'], ['check', '확인 필요']];
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('ko-KR') : esc(n));
+  const byAt = (a, b) => String(b.at).localeCompare(String(a.at));
+  let data = null;
+  let selected = null;
+
+  async function load() {
+    try {
+      const res = await fetch('data.json?t=' + Date.now(), {cache: 'no-store'});
+      if (!res.ok) throw new Error(res.status);
+      data = await res.json();
+      $('err').hidden = true;
+      render();
+    } catch (e) {
+      $('err').hidden = false;
+    }
+  }
+
+  function render() {
+    const runs = (data.runs || []).slice().sort(byAt);
+    const multi = runs.filter((r) => r.mode === 'multi');
+    if (!multi.some((r) => r.id === selected)) selected = multi.length ? multi[0].id : null;
+
+    $('runSel').innerHTML = multi.map((r, i) => `<option value="${esc(r.id)}"${r.id === selected ? ' selected' : ''}>${esc(r.date)} · ${esc(r.id)}${i === 0 ? ' (최신)' : ''}</option>`).join('');
+    $('updated').textContent = data.updated ? '마지막 갱신 ' + new Date(data.updated).toLocaleString('ko-KR', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
+
+    const run = multi.find((r) => r.id === selected);
+    const alerts = (data.alerts || []).filter((a) => run && a.run === run.id).sort((a, b) => a.order - b.order);
+    const games = (data.games || []).filter((g) => run && g.run === run.id).sort((a, b) => a.order - b.order);
+    const slump = alerts.filter((a) => a.type === '쏠림 주의').length;
+
+    $('lead').innerHTML = run
+      ? `${esc(run.date)} 브리핑 기준 알림 <b>${alerts.length}</b>건, 그중 쏠림 주의 <b>${slump}</b>건입니다.`
+      : '아직 공개된 브리핑이 없습니다.';
+    $('nAlerts').textContent = run ? alerts.length : '–';
+    $('nSlump').textContent = run ? slump : '–';
+    $('nGames').textContent = run ? games.length : '–';
+    $('nInput').textContent = run ? fmt(run.games) : '–';
+
+    const total = alerts.length || 1;
+    $('strip').innerHTML = ORDER.map((t) => {
+      const n = alerts.filter((a) => a.type === t).length;
+      return n ? `<span style="width:${(n / total) * 100}%;background:var(--${t === '쏠림 주의' ? 'red' : t === '배당 변동' ? 'amber' : 'green'})"></span>` : '';
+    }).join('');
+
+    $('alerts').innerHTML = alerts.length
+      ? alerts.map((a) => `<li><span class="tag ${TAG[a.type] || 't-none'}">${esc(a.type)}</span><div><span class="match">${esc(a.match)}</span><span class="atext">${esc(a.text)}</span></div></li>`).join('')
+      : '<li class="empty">이 회차에는 알림이 없습니다.</li>';
+
+    $('cards').innerHTML = games.length
+      ? games.map((g) => `<article class="card ${TAG[g.type] || 't-none'}">
+          <div class="chead"><span>${esc(g.sport)}</span><span class="tag ${TAG[g.type] || 't-none'}">${esc(g.type)}</span></div>
+          <h3>${esc(g.match)}</h3>
+          <dl>${FIELDS.filter(([f]) => g[f]).map(([f, l]) => `<dt>${l}</dt><dd${f === 'check' ? ' class="chk"' : ''}>${esc(g[f])}</dd>`).join('')}</dl>
+        </article>`).join('')
+      : '<p class="empty">이 회차에는 경기 브리핑이 없습니다.</p>';
+
+    $('hist').innerHTML = runs.length
+      ? runs.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(r.date)}</td><td>${r.mode === 'multi' ? '멀티' : '단일'}</td><td class="n">${fmt(r.games)}</td><td class="n">${fmt(r.alerts)}</td><td>${esc(r.review)}</td><td class="n">${typeof r.seconds === 'number' ? r.seconds.toFixed(1) : esc(r.seconds)}</td><td class="n">${fmt(r.tokens)}</td></tr>`).join('')
+      : '<tr><td colspan="8" class="empty">실행 기록이 없습니다.</td></tr>';
+  }
+
+  $('runSel').addEventListener('change', (e) => {
+    selected = e.target.value;
+    render();
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+  load();
+  setInterval(load, REFRESH_MS);
+}
+</script>
+</body>
+</html>
