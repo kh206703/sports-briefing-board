@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T22:10:00+09:00",
+  "updated": "2026-12-02T22:12:00+09:00",
   "runs": [
     {"id": "20261202-run1-multi", "mode": "multi", "date": "2026-12-02", "input": "sample_2026-12-02.md (가상 데이터)", "games": 4, "alerts": 3, "review": "FAIL → FAIL", "seconds": 237.8, "tokens": 421908, "at": "2026-12-02T20:50:00+09:00"},
     {"id": "20261202-run1-single", "mode": "single", "date": "2026-12-02", "input": "sample_2026-12-02.md (가상 데이터)", "games": 4, "alerts": 4, "review": "검수 없음", "seconds": 26.6, "tokens": 62665, "at": "2026-12-02T20:40:00+09:00"}
