@@ -7,7 +7,8 @@
   "alerts": [
     {"run": "20261202-run1-multi", "order": 1, "type": "쏠림 주의", "match": "서울FC vs 울산HD", "text": "홈 배당 −14.3%, 원정 배당 +15.8%로 홈 쪽 쏠림 현상 관측"},
     {"run": "20261202-run1-multi", "order": 2, "type": "배당 변동", "match": "대한항공 vs 현대캐피탈", "text": "홈 배당 +9.4%, 원정 배당 −8.7% 변동"},
-    {"run": "20261202-run1-multi", "order": 3, "type": "신규 오픈", "match": "LG트윈스 vs 삼성라이온즈", "text": "홈 1.72 / 원정 2.08 배당 신규 오픈"}
+    {"run": "20261202-run1-multi", "order": 3, "type": "신규 오픈", "match": "LG트윈스 vs 삼성라이온즈", "text": "홈 1.72 / 원정 2.08 배당 신규 오픈"},
+    {"run": "20261205-run1-multi", "order": 1, "type": "쏠림 주의", "match": "툴루즈 vs 파리 생제르맹", "text": "원정 투표 84%(35,222건) 쏠림, 홈 배당 5.10→5.70(+11.8%) 상승"}
   ],
   "games": [
     {"run": "20261202-run1-multi", "order": 1, "sport": "축구", "match": "서울FC vs 울산HD", "type": "쏠림 주의",
