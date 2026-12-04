@@ -3,7 +3,7 @@
   "runs": [
     {"id": "20261202-run1-multi", "mode": "multi", "date": "2026-12-02", "input": "sample_2026-12-02.md (가상 데이터)", "games": 4, "alerts": 3, "review": "FAIL → FAIL", "seconds": 237.8, "tokens": 421908, "at": "2026-12-02T20:50:00+09:00"},
     {"id": "20261202-run1-single", "mode": "single", "date": "2026-12-02", "input": "sample_2026-12-02.md (가상 데이터)", "games": 4, "alerts": 4, "review": "검수 없음", "seconds": 26.6, "tokens": 62665, "at": "2026-12-02T20:40:00+09:00"},
-    {"id": "20261205-run1-single", "mode": "single", "date": "2026-12-05", "input": "auto_20261204-2126.md", "games": 1, "alerts": 1, "review": "검수 없음", "seconds": 118.8, "tokens": 70698, "at": "2026-12-05T02:00:00+09:00"},
+    {"id": "20261205-run1-single", "mode": "single", "date": "2026-12-05", "input": "auto_20261204-2126.md", "games": 1, "alerts": 1, "review": "검수 없음", "seconds": 118.8, "tokens": 70698, "at": "2026-12-05T00:58:00+09:00"},
     {"id": "20261205-run1-multi", "mode": "multi", "date": "2026-12-05", "input": "auto_20261204-2126.md", "games": 1, "alerts": 1, "review": "PASS", "seconds": 294.5, "tokens": 96104, "at": "2026-12-05T02:10:00+09:00"}
   ],
   "alerts": [
